@@ -1,9 +1,11 @@
-import type { IAuthenticateGeneric, ICredentialTestRequest, ICredentialType, INodeProperties } from 'n8n-workflow';
+import type { IAuthenticateGeneric, ICredentialTestRequest, ICredentialType, Icon, INodeProperties } from 'n8n-workflow';
 
 export class VerdoApi implements ICredentialType {
 	name = 'verdoApi';
 
 	displayName = 'Verdo API';
+
+	icon: Icon = { light: 'file:../nodes/Verdo/verdo.svg', dark: 'file:../nodes/Verdo/verdo.dark.svg' };
 
 	documentationUrl = 'https://verdo.ink/agents';
 

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Verdo">
+  <title>Verdo</title>
+  <defs>
+    <linearGradient id="verdoTileDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6A5CFF"/>
+      <stop offset="1" stop-color="#5546F0"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#verdoTileDark)"/>
+  <path d="M150 150 L256 334 L362 150" fill="none" stroke="#FFFFFF" stroke-width="64" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="176" y="386" width="160" height="34" rx="17" fill="#FDB912"/>
+</svg>

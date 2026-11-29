@@ -4,8 +4,9 @@ import type {
 	INodeExecutionData,
 	INodeType,
 	INodeTypeDescription,
+	JsonObject,
 } from 'n8n-workflow';
-import { NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
+import { NodeApiError, NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
 
 import { csv, seg, verdoApiRequest } from './GenericFunctions';
 
@@ -16,7 +17,7 @@ export class Verdo implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'Verdo',
 		name: 'verdo',
-		icon: 'file:verdo.svg',
+		icon: { light: 'file:verdo.svg', dark: 'file:verdo.dark.svg' },
 		group: ['transform'],
 		version: 1,
 		subtitle: '={{$parameter["operation"]}}',
@@ -28,20 +29,43 @@ export class Verdo implements INodeType {
 		credentials: [{ name: 'verdoApi', required: true }],
 		properties: [
 			{
+				displayName: 'Resource',
+				name: 'resource',
+				type: 'options',
+				noDataExpression: true,
+				options: [
+					{ name: 'Decision', value: 'decision' },
+					{ name: 'Past Decision', value: 'pastDecision' },
+				],
+				default: 'decision',
+			},
+			// Operation values are unique across resources, so execute() dispatches on operation alone.
+			{
 				displayName: 'Operation',
 				name: 'operation',
 				type: 'options',
 				noDataExpression: true,
+				displayOptions: { show: { resource: ['decision'] } },
 				options: [
-					{ name: 'Cancel Decision', value: 'cancel', action: 'Cancel a decision', description: 'Withdraw a draft or open decision this API key created' },
-					{ name: 'Check Decision', value: 'check', action: 'Check a decision', description: 'Status, the outcome once decided, votes and owner' },
-					{ name: 'Create Decision', value: 'create', action: 'Create a decision', description: 'Propose a decision. It invites nobody; tags can route it to an approver.' },
-					{ name: 'Edit Decision', value: 'edit', action: 'Edit a decision', description: 'Revise a draft or open decision this API key created (voids votes cast so far)' },
-					{ name: 'Get Precedent', value: 'precedent', action: 'Get a past decision record', description: "One past decision's record, with related decisions" },
-					{ name: 'List Decisions', value: 'list', action: 'List decisions', description: 'Up to 25 decisions, filtered' },
-					{ name: 'Search Past Decisions', value: 'search', action: 'Search past decisions', description: 'Past decided decisions by title words, newest first' },
+					{ name: 'Cancel', value: 'cancel', action: 'Cancel a decision', description: 'Withdraw a draft or open decision this API key created' },
+					{ name: 'Check', value: 'check', action: 'Check a decision', description: 'Status, the outcome once decided, votes and owner' },
+					{ name: 'Create', value: 'create', action: 'Create a decision', description: 'Propose a decision. It invites nobody; tags can route it to an approver.' },
+					{ name: 'Edit', value: 'edit', action: 'Edit a decision', description: 'Revise a draft or open decision this API key created (voids votes cast so far)' },
+					{ name: 'List', value: 'list', action: 'List decisions', description: 'Up to 25 decisions, filtered' },
 				],
 				default: 'create',
+			},
+			{
+				displayName: 'Operation',
+				name: 'operation',
+				type: 'options',
+				noDataExpression: true,
+				displayOptions: { show: { resource: ['pastDecision'] } },
+				options: [
+					{ name: 'Get Precedent', value: 'precedent', action: 'Get a past decision record', description: "One past decision's record, with related decisions" },
+					{ name: 'Search', value: 'search', action: 'Search past decisions', description: 'Past decided decisions by title words, newest first' },
+				],
+				default: 'search',
 			},
 
 			// ---- create ----
@@ -173,7 +197,7 @@ export class Verdo implements INodeType {
 				name: 'limit',
 				type: 'number',
 				typeOptions: { minValue: 1, maxValue: 50 },
-				default: 10,
+				default: 50,
 				displayOptions: show('search'),
 				description: 'Max number of results to return',
 			},
@@ -230,7 +254,7 @@ export class Verdo implements INodeType {
 				} else if (operation === 'search') {
 					const query = (this.getNodeParameter('query', i) as string).trim();
 					if (!query) throw new NodeOperationError(this.getNode(), 'Query is required.', { itemIndex: i });
-					const limit = this.getNodeParameter('limit', i, 10) as number;
+					const limit = this.getNodeParameter('limit', i, 50) as number;
 					const data = await verdoApiRequest.call(this, 'GET', '/zapier/decisions/precedent', undefined, { query, limit });
 					for (const d of (data.decisions as IDataObject[]) ?? []) returnData.push({ json: { ...d, execution_authorized: false }, pairedItem: { item: i } });
 					continue;
@@ -261,7 +285,10 @@ export class Verdo implements INodeType {
 					returnData.push({ json: { error: (error as Error).message }, pairedItem: { item: i } });
 					continue;
 				}
-				throw error;
+				// Our own checks throw NodeOperationError; verdoApiRequest throws NodeApiError. Both
+				// constructors return an error of their own class unchanged, so nothing is double-wrapped.
+				if (error instanceof NodeOperationError) throw new NodeOperationError(this.getNode(), error, { itemIndex: i });
+				throw new NodeApiError(this.getNode(), error as JsonObject, { itemIndex: i });
 			}
 		}
 

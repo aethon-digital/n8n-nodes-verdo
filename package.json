@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-verdo",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "n8n community node for Verdo: structured team decisions with deadlines, routing and webhooks",
   "keywords": [
     "n8n-community-node-package",
@@ -21,6 +21,7 @@
   },
   "author": {
     "name": "Verdo",
+    "email": "help@verdo.ink",
     "url": "https://verdo.ink"
   },
   "files": [

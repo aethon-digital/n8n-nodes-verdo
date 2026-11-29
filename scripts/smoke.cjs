@@ -39,8 +39,14 @@ async function run(params, reply) {
   const d = node.description;
   assert.equal(d.name, "verdo");
   assert.equal(d.usableAsTool, true);
-  const ops = d.properties.find((p) => p.name === "operation").options.map((o) => o.value).sort();
+  const resources = d.properties.find((p) => p.name === "resource").options.map((o) => o.value);
+  assert.deepEqual(resources, ["decision", "pastDecision"]);
+  const opProps = d.properties.filter((p) => p.name === "operation");
+  for (const p of opProps) assert.ok(p.options.length <= 5, "at most 5 operations per resource");
+  const ops = opProps.flatMap((p) => p.options.map((o) => o.value)).sort();
   assert.deepEqual(ops, ["cancel", "check", "create", "edit", "list", "precedent", "search"]);
+  assert.deepEqual(d.icon, { light: "file:verdo.svg", dark: "file:verdo.dark.svg" });
+  assert.ok(cred.icon && cred.icon.light && cred.icon.dark);
   assert.equal(cred.authenticate.properties.headers.Authorization, "=Bearer {{$credentials.apiKey}}");
   assert.equal(cred.test.request.url, "/zapier/auth/test");
 
