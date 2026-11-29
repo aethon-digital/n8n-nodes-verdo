@@ -1,0 +1,37 @@
+name: Publish to npm
+
+# Publishes n8n-nodes-verdo with an npm provenance statement, which n8n requires for
+# verified community nodes. Auth is npm trusted publishing (OIDC): no NPM_TOKEN secret.
+# Release: bump "version" in package.json, commit, then push a tag v<version> (e.g. v0.1.1).
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+  id-token: write # OIDC for trusted publishing and the provenance signature
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Tag matches package.json version
+        run: |
+          v="$(node -p "require('./package.json').version")"
+          [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "tag $GITHUB_REF_NAME does not match package.json version $v"; exit 1; }
+
+      - run: npm ci
+      - run: npm run build
+      - run: node scripts/smoke.cjs
+
+      - name: Publish with provenance
+        run: npm publish --access public --provenance

@@ -1,0 +1,10 @@
+{
+  "node": "n8n-nodes-verdo.verdo",
+  "nodeVersion": "1.0",
+  "codexVersion": "1.0",
+  "categories": ["Productivity", "Communication"],
+  "resources": {
+    "credentialDocumentation": [{ "url": "https://verdo.ink/agents" }],
+    "primaryDocumentation": [{ "url": "https://verdo.ink/agents" }]
+  }
+}
