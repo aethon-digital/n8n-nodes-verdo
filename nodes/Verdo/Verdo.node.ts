@@ -48,7 +48,7 @@ export class Verdo implements INodeType {
 				displayOptions: { show: { resource: ['decision'] } },
 				options: [
 					{ name: 'Cancel', value: 'cancel', action: 'Cancel a decision', description: 'Withdraw a draft or open decision this API key created' },
-					{ name: 'Check', value: 'check', action: 'Check a decision', description: 'Status, the outcome once decided, votes and owner' },
+					{ name: 'Check', value: 'check', action: 'Check a decision', description: 'Status, chosen option, approval level, votes and owner' },
 					{ name: 'Create', value: 'create', action: 'Create a decision', description: 'Propose a decision. It invites nobody; tags can route it to an approver.' },
 					{ name: 'Edit', value: 'edit', action: 'Edit a decision', description: 'Revise a draft or open decision this API key created (voids votes cast so far)' },
 					{ name: 'List', value: 'list', action: 'List decisions', description: 'Up to 25 decisions, filtered' },

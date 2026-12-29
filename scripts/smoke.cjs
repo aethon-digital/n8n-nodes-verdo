@@ -61,9 +61,15 @@ async function run(params, reply) {
   assert.ok(!("participants" in r.call.body));
   assert.equal(r.out[0].json.id, "d1");
 
-  r = await run({ operation: "check", decisionId: "d1" }, { decision: { decision_id: "d1", status: "decided", outcome: "Yes" } });
+  r = await run({ operation: "check", decisionId: "d1" }, { decision: { decision_id: "d1", status: "decided", outcome: null, outcome_option_label: "Yes", authorization: { level: "preference" } } });
   assert.equal(r.call.url, "https://verdo.test/api/zapier/decisions/d1");
-  assert.equal(r.out[0].json.outcome, "Yes");
+  // The chosen option is outcome_option_label; outcome is the later review verdict.
+  assert.equal(r.out[0].json.outcome_option_label, "Yes");
+  assert.equal(r.out[0].json.outcome, null);
+  assert.equal(r.out[0].json.authorization.level, "preference");
+  const check = opProps.flatMap((p) => p.options).find((o) => o.value === "check");
+  assert.match(check.description, /chosen option/);
+  assert.doesNotMatch(check.description, /outcome/);
 
   r = await run({ operation: "list", listFilters: { lifecycleStatus: ["active", "decided"], sourceAgent: "n8n" } }, { decisions: [{ id: "a" }, { id: "b" }] });
   assert.equal(r.call.url, "https://verdo.test/api/zapier/decisions/search");
