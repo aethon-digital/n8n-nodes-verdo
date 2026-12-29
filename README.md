@@ -17,12 +17,14 @@ Create a **full-access** API key in Verdo (Settings > API keys). It starts with 
 | Operation | What it does |
 |---|---|
 | Create Decision | Proposes a decision with 2-10 options. It invites nobody: it opens in the Verdo dashboard, and tags can route it to an approver configured in Verdo. With an idempotency key, a retry returns the same open decision. |
-| Check Decision | Status, the outcome once decided, votes per option, owner, link, request fingerprint. |
+| Check Decision | Status, the chosen option (`outcome_option_label`), the approval level (`authorization.level`), votes per option, owner, link, request fingerprint. |
 | List Decisions | Up to 25 decisions, filtered by title words, status, tags, source agent or notification status. Outputs one item per decision. |
 | Search Past Decisions | Past decided decisions by title words, newest first. Outputs one item per decision. |
 | Get Precedent | One past decision's record, with related decisions. |
 | Cancel Decision | Withdraws a draft or open decision this key created. |
 | Edit Decision | Revises a draft or open decision this key created. A change voids the votes cast so far. |
+
+`outcome_option_label` is the option people chose. `outcome` is something else: the later review of how the decision turned out (`success`, `partial` or `failed`), empty until someone reviews it. In `authorization.level`, only `approval` means a person with the authority approved it; `preference` means it was decided by votes only.
 
 Past decisions come with `execution_authorized: false`: they're records, not consent to repeat them.
 
